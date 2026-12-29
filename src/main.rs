@@ -4,6 +4,8 @@ mod facts;
 mod font;
 mod http;
 #[cfg(target_os = "linux")]
+mod movie;
+#[cfg(target_os = "linux")]
 mod screen;
 mod weather;
 #[cfg(target_os = "linux")]
@@ -58,11 +60,12 @@ fn main() -> glib::ExitCode {
         .application_id("io.github.tqheel.PiDashboard")
         .build();
     #[cfg(target_os = "linux")]
+    let schedule = screen::Schedule::default();
+    #[cfg(target_os = "linux")]
     if let Some(hours) = config.screen_off.clone() {
-        let schedule = screen::Schedule::default();
-        let starting = schedule.clone();
+        let (starting, stopping) = (schedule.clone(), schedule.clone());
         app.connect_startup(move |_| starting.start(hours.clone()));
-        app.connect_shutdown(move |_| schedule.stop());
+        app.connect_shutdown(move |_| stopping.stop());
     }
     #[cfg(unix)]
     for signal in [2, 15] {
@@ -73,11 +76,22 @@ fn main() -> glib::ExitCode {
             glib::ControlFlow::Continue
         });
     }
-    app.connect_activate(move |app| build(app, &config));
+    app.connect_activate(move |app| {
+        build(
+            app,
+            &config,
+            #[cfg(target_os = "linux")]
+            &schedule,
+        )
+    });
     app.run_with_args::<&str>(&[])
 }
 
-fn build(app: &gtk::Application, config: &Config) {
+fn build(
+    app: &gtk::Application,
+    config: &Config,
+    #[cfg(target_os = "linux")] schedule: &screen::Schedule,
+) {
     if let Some(window) = app.active_window() {
         window.present();
         return;
@@ -92,10 +106,16 @@ fn build(app: &gtk::Application, config: &Config) {
     let mut web_views = Vec::new();
     let mut weather_tiles = Vec::new();
     let mut frames = Vec::new();
+    #[cfg(target_os = "linux")]
+    let mut movie = None;
 
     let css = gtk::CssProvider::new();
+    #[cfg(target_os = "linux")]
+    let movie_css = movie::CSS;
+    #[cfg(not(target_os = "linux"))]
+    let movie_css = "";
     css.load_from_string(&format!(
-        "frame.flush {{ border: none; border-radius: 0; margin: 0; padding: 0; }}\n{}",
+        "frame.flush {{ border: none; border-radius: 0; margin: 0; padding: 0; }}\n{}\n{movie_css}",
         weather::CSS
     ));
     if let Some(display) = gdk::Display::default() {
@@ -135,7 +155,16 @@ fn build(app: &gtk::Application, config: &Config) {
         content.set_vexpand(true);
         let frame = gtk::Frame::new(Some(&tile.title));
         frame.set_child(Some(&content));
-        grid.attach(&frame, tile.column, tile.row, tile.width, tile.height);
+        #[allow(unused_mut)]
+        let mut cell: gtk::Widget = frame.clone().upcast();
+        #[cfg(target_os = "linux")]
+        if tile.movie {
+            let (player, column) = movie::Movie::attach(&frame, app, schedule.clone());
+            frames.push((player.frame.clone(), "Movie".to_string()));
+            movie = Some(player);
+            cell = column.upcast();
+        }
+        grid.attach(&cell, tile.column, tile.row, tile.width, tile.height);
         frames.push((frame, tile.title.clone()));
     }
 
@@ -147,14 +176,38 @@ fn build(app: &gtk::Application, config: &Config) {
         .child(&grid)
         .build();
 
+    #[cfg(target_os = "linux")]
+    if let Some(movie) = movie.clone() {
+        // Quitting hands the movie back to VLC too.
+        app.connect_shutdown(move |_| movie.close());
+    }
+
     // F11 toggles full screen, Esc leaves it, F5 refreshes tiles, Ctrl+Q quits.
+    // Movie keys are in `movie_action`.
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     let weak = window.downgrade();
+    #[cfg(target_os = "linux")]
+    let app = app.clone();
     keys.connect_key_pressed(move |_, key, _, modifiers| {
         let Some(window) = weak.upgrade() else {
             return glib::Propagation::Proceed;
         };
+        #[cfg(target_os = "linux")]
+        if let Some(movie) = &movie {
+            // Leave typing in a web page alone.
+            let typing = gtk::prelude::GtkWindowExt::focus(&window)
+                .is_some_and(|w| w.is::<webkit::WebView>());
+            let plain = !modifiers.intersects(
+                gdk::ModifierType::CONTROL_MASK
+                    | gdk::ModifierType::ALT_MASK
+                    | gdk::ModifierType::SUPER_MASK,
+            );
+            if let Some(action) = movie_action(key, movie.is_open()).filter(|_| plain && !typing) {
+                app.activate_action(action, None);
+                return glib::Propagation::Stop;
+            }
+        }
         match key {
             gdk::Key::F11 => window.set_fullscreened(!window.is_fullscreen()),
             gdk::Key::Escape if window.is_fullscreen() => window.unfullscreen(),
@@ -174,4 +227,19 @@ fn build(app: &gtk::Application, config: &Config) {
         window.fullscreen();
     }
     window.present();
+}
+
+#[cfg(target_os = "linux")]
+fn movie_action(key: gdk::Key, open: bool) -> Option<&'static str> {
+    Some(match key {
+        gdk::Key::v | gdk::Key::V => "movie",
+        _ if !open => return None,
+        gdk::Key::space => "play-pause",
+        gdk::Key::Left => "back",
+        gdk::Key::Right => "forward",
+        gdk::Key::Up => "volume-up",
+        gdk::Key::Down => "volume-down",
+        gdk::Key::m | gdk::Key::M => "mute",
+        _ => return None,
+    })
 }

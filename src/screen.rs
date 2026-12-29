@@ -4,7 +4,7 @@
 //! `wlopm` after some minutes without input and back on at the next key or mouse movement.
 use crate::config::ScreenOff;
 use gtk::{gio, glib};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ffi::OsStr;
 use std::rc::Rc;
 
@@ -12,15 +12,24 @@ const SIGTERM: i32 = 15;
 const CHECK_SECONDS: u32 = 10;
 
 #[derive(Clone, Default)]
-pub struct Schedule(Rc<RefCell<Option<gio::Subprocess>>>);
+pub struct Schedule {
+    process: Rc<RefCell<Option<gio::Subprocess>>>,
+    held: Rc<Cell<bool>>,
+}
 
 impl Schedule {
+    /// Keeps the screen on, whatever the hour. Takes effect at the next check.
+    pub fn hold(&self, on: bool) {
+        self.held.set(on);
+    }
+
     pub fn start(&self, hours: ScreenOff) {
         let schedule = self.clone();
         let mut was_active = false;
         let mut check = move || {
             if let Ok(now) = glib::DateTime::now_local() {
-                let active = hours.contains((now.hour() * 60 + now.minute()) as u32);
+                let active = !schedule.held.get()
+                    && hours.contains((now.hour() * 60 + now.minute()) as u32);
                 if active && !was_active {
                     schedule.watch(hours.idle_minutes);
                 } else if !active && was_active {
@@ -45,14 +54,14 @@ impl Schedule {
         let argv: Vec<&OsStr> = command.iter().map(OsStr::new).collect();
         match gio::Subprocess::newv(&argv, gio::SubprocessFlags::STDOUT_SILENCE) {
             Ok(process) => {
-                self.0.replace(Some(process));
+                self.process.replace(Some(process));
             }
             Err(e) => eprintln!("screen_off: {e}"),
         }
     }
 
     pub fn stop(&self) {
-        if let Some(process) = self.0.take() {
+        if let Some(process) = self.process.take() {
             process.send_signal(SIGTERM);
             if let Err(e) = process.wait(gio::Cancellable::NONE) {
                 eprintln!("screen_off: {e}");

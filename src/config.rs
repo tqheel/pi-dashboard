@@ -57,6 +57,10 @@ pub struct Tile {
     pub width: i32,
     #[serde(default = "one")]
     pub height: i32,
+    /// Movies from VLC open in the lower half of this tile.
+    #[serde(default)]
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    pub movie: bool,
     #[serde(flatten)]
     pub kind: Kind,
 }
@@ -115,6 +119,9 @@ impl Config {
         }
         if config.screen_off.as_ref().is_some_and(|s| s.from == s.to) {
             return Err("screen_off: from and to must differ".into());
+        }
+        if config.tiles.iter().filter(|t| t.movie).count() > 1 {
+            return Err("only one tile can have movie = true".into());
         }
         for (i, t) in config.tiles.iter().enumerate() {
             let inside = t.column >= 0
@@ -185,5 +192,8 @@ mod tests {
         assert!(Config::parse(&format!("{head}{}", tile(2))).is_err());
         assert!(Config::parse(&format!("{head}{}{}", tile(0), tile(0))).is_err());
         assert!(Config::parse(&format!("{head}{}{}", tile(0), tile(1))).is_ok());
+        let movie = |col| format!("{}movie=true\n", tile(col));
+        assert!(Config::parse(&format!("{head}{}{}", movie(0), tile(1))).is_ok());
+        assert!(Config::parse(&format!("{head}{}{}", movie(0), movie(1))).is_err());
     }
 }

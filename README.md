@@ -47,6 +47,19 @@ creates an archive without the GTK libraries, so the target machine needs GTK 4 
 | Esc | Leave full screen |
 | F5 | Refresh the weather and web tiles |
 | Ctrl+Q | Quit |
+| V | Continue the movie open in VLC here, or return it to VLC |
+| Space | Pause or play the movie |
+| Left, Right | Skip 10 seconds |
+| Up, Down, M | Volume, mute |
+
+## Movies
+
+Open a movie in [VLC](https://www.videolan.org), then press V. VLC pauses, and the movie goes on
+from the same place in the lower half of the tile with `movie = true`. Move the mouse over the
+movie for playback controls. V, or the close button, leaves VLC paused at the new position.
+
+This is Linux only. Audio and subtitle tracks chosen in VLC do not carry over. On a Raspberry Pi 5,
+1080p H.264 plays without dropped frames.
 
 ## Configuration
 
@@ -76,6 +89,7 @@ Every tile takes `title`, `column` and `row`, plus optional `width` and `height`
 
 | Tile | Setting | Default | Meaning |
 |---|---|---|---|
+| any one | `movie` | false | Show movies from VLC in the lower half |
 | `clock` | `fps` | 30 | Animation frames per second |
 | | `fun_facts` | true | Show fun facts |
 | `weather` | `latitude`, `longitude` | from IP address | Location to show |

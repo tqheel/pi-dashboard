@@ -31,7 +31,8 @@ help: ## Show this list
 deps: ## Install build requirements (apt, Homebrew or MSYS2)
 ifeq ($(PLATFORM),linux)
 	@command -v apt-get >/dev/null || { echo "No apt here. Install Rust 1.85+, pkg-config, and the GTK 4, libsoup 3 and WebKitGTK 6.0 development packages."; exit 1; }
-	sudo apt-get install -y rustc cargo pkg-config libgtk-4-dev libsoup-3.0-dev libwebkitgtk-6.0-dev swayidle wlopm
+	sudo apt-get install -y rustc cargo pkg-config libgtk-4-dev libsoup-3.0-dev libwebkitgtk-6.0-dev swayidle wlopm \
+	  libgstreamer1.0-dev gstreamer1.0-gtk4 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
 else ifeq ($(PLATFORM),macos)
 	brew install rust pkgconf gtk4 libsoup glib-networking
 else

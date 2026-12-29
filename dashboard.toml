@@ -15,6 +15,7 @@ title = "Clock"
 column = 0
 row = 0
 fps = 30
+movie = true            # V shows the movie open in VLC in the lower half (Linux only)
 fun_facts = true        # a new fact from uselessfacts.jsph.pl every 5 minutes
 
 [[tile]]

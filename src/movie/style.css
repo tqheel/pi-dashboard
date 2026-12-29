@@ -1,0 +1,9 @@
+.movie { background: black; }
+.movie .bar { background: rgba(10,15,26,0.8); color: #b6c2d4; padding: 4px 8px; }
+.movie .bar button { background: transparent; color: #d5dded; border: none; box-shadow: none; min-width: 28px; }
+.movie .bar button:hover { background: #28406e; }
+.movie .bar scale trough { background: #33415c; }
+.movie .bar scale highlight { background: #5b86d6; }
+.movie-start { background: rgba(28,44,77,0.9); color: #d5dded; border: none; box-shadow: none; margin-bottom: 12px; }
+.movie-start:hover { background: #28406e; }
+.movie-note { background: rgba(10,15,26,0.9); color: #d5dded; font-size: 16px; padding: 12px 18px; border-radius: 8px; }

@@ -11,9 +11,10 @@ toml = "0.8"
 soup = { package = "soup3", version = "0.7" }
 serde_json = "1"
 
-# WebKitGTK is only available on Linux, so `web` tiles are too.
+# Web tiles need WebKitGTK, and movies need VLC's D-Bus interface. Both are Linux only.
 [target.'cfg(target_os = "linux")'.dependencies]
 webkit = { package = "webkit6", version = "0.4" }
+gst = { package = "gstreamer", version = "0.23" }
 
 [profile.release]
 strip = true

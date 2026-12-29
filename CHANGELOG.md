@@ -7,6 +7,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Movies: V continues the movie that is open in VLC in the lower half of the tile with
+  `movie = true`, with on-screen controls and hotkeys. V again returns it to VLC (Linux only).
 - `[screen_off]` turns an unused screen off during set hours (Linux only).
 - Dark theme for the weather tile, including the map. On by default; `dark = false` disables it.
 
