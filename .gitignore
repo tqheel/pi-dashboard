@@ -1,0 +1,39 @@
+# Rust (Cargo.lock is committed on purpose: this is an application)
+/target/
+**/*.rs.bk
+*.pdb
+
+# make package
+/dist/
+
+# Local settings and secrets
+/dashboard.local.toml
+.env
+.env.*
+!.env.example
+
+# Logs, core dumps and profiling
+*.log
+core
+core.[0-9]*
+perf.data*
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# macOS
+.DS_Store
+._*
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editors
+.idea/
+.vscode/
+*.sw[a-p]

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pi Dashboard
+Comment=Clock, weather and web tiles
+Exec=pi-dashboard
+Icon=utilities-system-monitor
+Categories=Utility;
+StartupWMClass=io.github.tqheel.PiDashboard

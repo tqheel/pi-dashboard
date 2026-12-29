@@ -1,0 +1,42 @@
+# Grid size. Tiles are placed by column/row, counting from 0.
+columns = 2
+rows = 1
+
+# Turn the screen off at night after some minutes without keyboard or mouse input.
+# Any input turns it back on. Linux only; needs swayidle and wlopm.
+[screen_off]
+from = "23:00"
+to = "06:00"
+idle_minutes = 5
+
+[[tile]]
+type = "clock"          # native Rust clock with Matrix rain
+title = "Clock"
+column = 0
+row = 0
+fps = 30
+fun_facts = true        # a new fact from uselessfacts.jsph.pl every 5 minutes
+
+[[tile]]
+type = "weather"        # native; US locations only (Weather.gov)
+title = "Weather"
+column = 1
+row = 0
+refresh_minutes = 15
+dark = true             # false = light theme
+# Without these, the location is looked up from your public IP address.
+# latitude = 39.74
+# longitude = -104.99
+# place = "Denver, CO"
+
+# Any web app can be a tile too:
+# [[tile]]
+# type = "web"
+# title = "Example"
+# url = "https://example.com/"
+# column = 0
+# row = 1               # needs rows = 2 above
+# width = 2             # columns spanned; height spans rows
+# refresh_minutes = 60  # reload the page; 0 or omitted = never
+# allow_location = false
+# zoom = 1.0

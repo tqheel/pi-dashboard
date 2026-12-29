@@ -1,0 +1,36 @@
+.weather { background: #f8fafc; color: #475569; }
+.weather .head { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 14px 20px; }
+.weather .temperature { font-size: 58px; font-weight: 700; }
+.weather .place { font-size: 22px; font-weight: 600; }
+.weather .conditions { font-size: 16px; }
+.weather .status { font-size: 12px; opacity: 0.85; }
+.weather .head button { background: rgba(255,255,255,0.2); color: white; border: none; box-shadow: none; }
+.weather .head button:hover { background: rgba(255,255,255,0.35); }
+.weather .body { padding: 12px; }
+.weather .card { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color: white; border-radius: 12px; padding: 10px 14px; }
+.weather .card .title { font-size: 13px; opacity: 0.9; }
+.weather .card .value { font-size: 26px; font-weight: 700; }
+.weather .card .note { font-size: 12px; opacity: 0.85; }
+.weather .map { border-radius: 10px; background: #e2e8f0; }
+.weather .credit { font-size: 10px; background: rgba(255,255,255,0.8); color: #334155; padding: 1px 6px; }
+.weather .controls button { background: #3b82f6; color: white; border: none; box-shadow: none; }
+.weather .controls button:hover { background: #2563eb; }
+.weather .period { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 6px; }
+.weather .period .name { font-size: 12px; font-weight: 600; }
+.weather .period .degrees { font-size: 20px; font-weight: 600; color: #1e40af; }
+.weather .period .text { font-size: 11px; color: #64748b; }
+
+/* Dark theme: easier on the display, since most of this tile never moves. */
+.weather.dark { background: #0a0f1a; color: #8794a8; }
+.weather.dark .head { background: linear-gradient(135deg, #101b36 0%, #16294f 100%); color: #b6c2d4; }
+.weather.dark .head button, .weather.dark .controls button { background: #1c2c4d; color: #a9b8cf; }
+.weather.dark .head button:hover, .weather.dark .controls button:hover { background: #28406e; }
+.weather.dark .card { background: #111a2e; color: #b6c2d4; }
+.weather.dark .map { background: #0f1626; }
+.weather.dark .credit { background: rgba(10,15,26,0.8); color: #8794a8; }
+.weather.dark .controls scale trough { background: #1a2540; }
+.weather.dark .controls scale highlight { background: #2f4f8a; }
+.weather.dark .controls scale slider { background: #7f93b3; border-color: #7f93b3; box-shadow: none; }
+.weather.dark .period { background: #111a2e; border-color: #1a2540; }
+.weather.dark .period .degrees { color: #8fb0e8; }
+.weather.dark .period .text { color: #7b889c; }

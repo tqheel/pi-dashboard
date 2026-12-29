@@ -1,0 +1,19 @@
+[package]
+name = "pi-dashboard"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.9", features = ["v4_12"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+soup = { package = "soup3", version = "0.7" }
+serde_json = "1"
+
+# WebKitGTK is only available on Linux, so `web` tiles are too.
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit = { package = "webkit6", version = "0.4" }
+
+[profile.release]
+strip = true
