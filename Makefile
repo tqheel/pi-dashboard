@@ -54,7 +54,7 @@ install: build ## Install to PREFIX (default ~/.local); keeps an existing config
 	test -e "$(DESTDIR)$(CONFIG)/dashboard.toml" || install -m 644 dashboard.toml "$(DESTDIR)$(CONFIG)/"
 ifeq ($(PLATFORM),linux)
 	mkdir -p "$(DESTDIR)$(PREFIX)/share/applications"
-	sed 's|^Exec=.*|Exec="$(PREFIX)/bin/$(NAME)"|' $(NAME).desktop > "$(DESTDIR)$(PREFIX)/share/applications/$(NAME).desktop"
+	sed 's|^Exec=[^ ]*|Exec="$(PREFIX)/bin/$(NAME)"|' $(NAME).desktop > "$(DESTDIR)$(PREFIX)/share/applications/$(NAME).desktop"
 endif
 
 uninstall: ## Remove what install added, except the config

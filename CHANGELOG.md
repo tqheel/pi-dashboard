@@ -15,6 +15,8 @@ project uses [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Each fun fact appears in a random place and colour, to go easier on the display.
+- The Linux menu entry starts in full screen.
+- Starting the dashboard while it is running brings the open window forward.
 
 ## [0.1.0] - 2026-12-29
 

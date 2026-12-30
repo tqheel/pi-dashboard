@@ -77,6 +77,10 @@ fn main() -> glib::ExitCode {
         });
     }
     app.connect_activate(move |app| {
+        // Starting it again while it runs brings the open window forward.
+        if let Some(window) = app.windows().first() {
+            return window.present();
+        }
         build(
             app,
             &config,
